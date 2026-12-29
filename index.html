@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09070e">
+<title>KNPLAY — Subway Surfers</title>
+<style>
+:root{--bg:#09070e;--panel:#12101a;--panel2:#1a1624;--line:#2a2337;--text:#f5f1ff;--muted:#aaa2b8;--purple:#9b5cff;--purple2:#7136c9;--pink:#d45bff}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2a1248 0,transparent 42%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+button,input{font:inherit}.top{position:sticky;top:0;z-index:5;background:#0b0911ed;border-bottom:1px solid var(--line);backdrop-filter:blur(14px)}
+.head{height:68px;max-width:1120px;margin:auto;padding:0 22px;display:flex;align-items:center;justify-content:space-between}.brand{display:flex;gap:11px;align-items:center;font-weight:900;letter-spacing:1.5px;font-size:21px}.logo{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#b56aff,#5422a4);display:grid;place-items:center;box-shadow:0 0 24px #8d4cff55}.logo span{font-weight:1000;color:white}.headright{color:var(--muted);font-size:13px}
+nav{display:flex;gap:8px;max-width:1120px;margin:auto;padding:0 22px 12px;overflow:auto}nav button{border:0;background:transparent;color:var(--muted);padding:11px 17px;border-radius:12px;white-space:nowrap;cursor:pointer}nav button.active,nav button:hover{background:#211a2c;color:white}
+main{max-width:1120px;margin:0 auto;padding:35px 22px 70px}.intro{margin-bottom:30px}.eyebrow{color:#c59aff;font-size:12px;font-weight:800;letter-spacing:2px}.intro h1{font-size:clamp(30px,5vw,48px);margin:9px 0 8px;letter-spacing:-1.5px}.intro p{color:var(--muted);margin:0;line-height:1.6}
+.section-title{font-size:23px;margin:30px 0 7px}.sub{color:var(--muted);margin:0 0 18px}
+.hero{overflow:hidden;border:1px solid var(--line);border-radius:20px;background:linear-gradient(120deg,#1a1029,#100d17 65%);display:grid;grid-template-columns:1.15fr .85fr;min-height:265px}
+.hero-copy{padding:30px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}.tag{background:#342047;color:#d8baff;border:1px solid #613a82;padding:6px 10px;border-radius:20px;font-size:12px;font-weight:700}.hero h2{font-size:32px;margin:15px 0 8px}.hero p{color:var(--muted);line-height:1.5;max-width:430px}.primary{background:linear-gradient(110deg,var(--purple2),var(--purple));border:0;border-radius:12px;color:white;padding:14px 20px;font-weight:800;cursor:pointer;box-shadow:0 8px 25px #8b4bea35}.primary:hover{filter:brightness(1.12);transform:translateY(-1px)}.hero-art{position:relative;min-height:240px;background:linear-gradient(135deg,#3b1d61,#151025);display:grid;place-items:center;overflow:hidden}.track{position:absolute;bottom:-45px;left:5%;right:5%;height:180px;transform:perspective(230px) rotateX(48deg);background:repeating-linear-gradient(90deg,transparent 0 34px,#9b82b4 35px 39px,transparent 40px 74px),repeating-linear-gradient(0deg,#332344 0 8px,#b58bd5 9px 13px,#24172f 14px 38px);opacity:.85}.orb{position:absolute;width:180px;height:180px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#f0b5ff,#9c4ce8 45%,#43206c 75%);filter:drop-shadow(0 0 35px #a24cff88);top:20px;right:23%;opacity:.8}.hero-art strong{z-index:1;font-size:clamp(28px,4vw,48px);text-shadow:0 5px 20px #16051f;transform:rotate(-8deg)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.tile{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px}.tile b{display:block;margin:5px 0 7px}.tile p{color:var(--muted);font-size:14px;line-height:1.5;margin:0}
+.library{border:1px solid var(--line);background:var(--panel);border-radius:18px;overflow:hidden;margin-top:22px}.libtop{padding:20px;border-bottom:1px solid var(--line)}.libheading{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px}.libheading h2{margin:0;font-size:20px}.count{color:#d9c5ff;background:#2a1b3e;padding:5px 10px;border-radius:20px;font-size:12px}.search{width:100%;background:#0b0910;border:1px solid #342b42;color:white;border-radius:12px;padding:14px 15px;outline:none}.search:focus{border-color:var(--purple)}
+.maplist{max-height:540px;overflow:auto;padding:8px}.maprow{width:100%;display:flex;align-items:center;gap:13px;text-align:left;padding:12px;border:0;background:transparent;color:var(--text);border-radius:12px;cursor:pointer}.maprow:hover{background:#1b1723}.maprow.selected{background:#241b31;outline:1px solid #7146a5}.mapicon{width:47px;height:47px;flex:0 0 47px;border-radius:12px;background:linear-gradient(145deg,#58328a,#21182e);display:grid;place-items:center;font-size:23px}.mapinfo{min-width:0;flex:1}.mapinfo strong{display:block;font-size:15px}.mapinfo small{display:block;color:var(--muted);margin-top:4px}.version{font-family:ui-monospace,monospace;color:#aaa1b7;font-size:13px}.selectedbar{padding:18px 20px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:15px}.selectedbar small{color:var(--muted);display:block;margin-top:4px}.empty{padding:28px;text-align:center;color:var(--muted)}
+.page{display:none}.page.show{display:block}.game-shell{min-height:65vh;border:1px solid var(--line);border-radius:18px;background:#0d0a13;overflow:hidden;display:flex;flex-direction:column}.gamebar{padding:15px 18px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}.game-stage{flex:1;min-height:440px;display:grid;place-items:center;text-align:center;padding:25px;background:radial-gradient(ellipse at 50% 35%,#32184c,#100c18 65%)}.game-placeholder{max-width:520px}.game-placeholder .bigicon{font-size:64px}.game-placeholder h2{margin:12px 0}.game-placeholder p{color:var(--muted);line-height:1.6}.timer{font:800 34px ui-monospace,monospace;background:#050407;padding:8px 18px;border-radius:10px}.game-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px}.secondary{background:#211a2c;color:white;border:1px solid #423451;padding:13px 18px;border-radius:12px;cursor:pointer}.footer{border-top:1px solid var(--line);padding:25px 22px;color:var(--muted);text-align:center;font-size:13px}
+@media(max-width:720px){main{padding:25px 15px 55px}.head{padding:0 16px}.hero{grid-template-columns:1fr}.hero-art{min-height:180px;grid-row:1}.hero-copy{padding:23px}.grid{grid-template-columns:1fr}.selectedbar{align-items:flex-start;flex-direction:column}.selectedbar .primary{width:100%}.game-stage{min-height:400px}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="head"><div class="brand"><div class="logo"><span>KN</span></div>KNPLAY</div><div class="headright">PT-BR　 ◉　 ⚙</div></div>
+ <nav><button class="active" data-page="home">Início</button><button data-page="subway">Subway Surfers</button><button data-page="about">Sobre</button></nav>
+</header>
+<main>
+<section id="home" class="page show">
+ <div class="intro"><div class="eyebrow">JOGUE DO SEU JEITO</div><h1>Bem-vindo à KNPLAY</h1><p>Uma central de experiências de jogos direto no navegador.</p></div>
+ <div class="hero">
+  <div class="hero-copy"><span class="tag">● DISPONÍVEL NA PLATAFORMA</span><h2>Subway Surfers</h2><p>Explore cidades, escolha um mapa e prepare-se para o desafio No Coin.</p><button class="primary" onclick="showPage('subway')">Abrir coleção　→</button></div>
+  <div class="hero-art"><div class="orb"></div><div class="track"></div><strong>KNPLAY</strong></div>
+ </div>
+ <h2 class="section-title">Sua experiência</h2><p class="sub">A KNPLAY foi pensada para celular e computador.</p>
+ <div class="grid"><div class="tile"><b>🌆 Vários mapas</b><p>Encontre sua cidade favorita na biblioteca.</p></div><div class="tile"><b>⏱️ Desafio No Coin</b><p>Treine para sobreviver sem coletar moedas.</p></div><div class="tile"><b>📱 Multiplataforma</b><p>Interface adaptável para telas pequenas e grandes.</p></div></div>
+</section>
+<section id="subway" class="page">
+ <div class="intro"><div class="eyebrow">BIBLIOTECA DE MAPAS</div><h1>Subway Surfers</h1><p>Escolha uma cidade para preparar sua partida.</p></div>
+ <div class="library"><div class="libtop"><div class="libheading"><h2>Escolha uma versão</h2><span class="count" id="mapCount">20 mapas</span></div><input class="search" id="search" placeholder="⌕  Buscar uma cidade..." autocomplete="off"></div><div class="maplist" id="mapList"></div><div class="selectedbar"><div><b id="chosenName">Atlanta</b><small id="chosenMeta">EUA · v1.98</small></div><button class="primary" onclick="launchGame()">Abrir mapa　→</button></div></div>
+</section>
+<section id="game" class="page">
+ <div class="intro"><div class="eyebrow">KNPLAY / SUBWAY SURFERS</div><h1 id="gameTitle">Atlanta</h1><p>Mapa selecionado. Prepare sua experiência.</p></div>
+ <div class="game-shell"><div class="gamebar"><b>Modo No Coin</b><div class="timer" id="timer">00:00.00</div></div><div class="game-stage"><div class="game-placeholder"><div class="bigicon">🎮</div><h2>Área de jogo</h2><p>Esta primeira versão já tem a navegação e a seleção de mapas. O jogo 3D ainda precisa ser integrado com uma build autorizada ou um jogo próprio; este espaço não é o Subway Surfers jogável.</p><div class="game-actions"><button class="primary" onclick="startTimer()">Iniciar cronômetro</button><button class="secondary" onclick="stopTimer()">Parar</button><button class="secondary" onclick="resetTimer()">Zerar</button></div><p id="timerNote" aria-live="polite"></p></div></div></div>
+ <div style="margin-top:16px"><button class="secondary" onclick="showPage('subway')">← Voltar aos mapas</button></div>
+</section>
+<section id="about" class="page"><div class="intro"><div class="eyebrow">SOBRE O PROJETO</div><h1>KNPLAY</h1><p>Projeto independente de uma plataforma de jogos para navegador. A biblioteca e a navegação são um protótipo inicial; conteúdos e jogos de terceiros dependem de autorização dos respectivos titulares.</p></div></section>
+</main>
+<footer class="footer">KNPLAY © 2026 · Projeto em desenvolvimento</footer>
+<script>
+const maps=[
+['Aloha Hawaii','Havaí','v3.41.0','🌺'],['Amsterdam','Países Baixos','v1.65.0','🚲'],['Arabia','Arábia','v1.67.0','🌙'],['Atlanta','EUA','v1.98','🏙️'],['Bali','Indonésia','v2.5.0','🌴'],['Bangkok','Tailândia','v1.102','🛕'],['Barcelona','Espanha','v1.76','🏖️'],['Berlin','Alemanha','v1.90','🚉'],['北京 / Beijing','China','v1.88','🏮'],['Buenos Aires','Argentina','v1.84','🌇'],['Cairo','Egito','v1.70','🏜️'],['Cambridge','Reino Unido','v1.92','🏛️'],['Chicago','EUA','v1.95','🚆'],['Copenhagen','Dinamarca','v1.86','🚲'],['Dubai','Emirados Árabes','v1.100','🌆'],['Havana','Cuba','v1.80','🎺'],['London','Reino Unido','v1.97','🎡'],['New York','EUA','v1.99','🗽'],['Paris','França','v1.96','🗼'],['Tokyo','Japão','v1.101','⛩️']
+];
+let selected=maps[3], startAt=null, elapsed=0, tick=null;
+const fmt=n=>{let s=n/1000;return String(Math.floor(s/60)).padStart(2,'0')+':'+(s%60).toFixed(2).padStart(5,'0')};
+function renderMaps(q=''){let filtered=maps.filter(m=>m[0].toLowerCase().includes(q.toLowerCase())||m[1].toLowerCase().includes(q.toLowerCase()));document.getElementById('mapCount').textContent=filtered.length+' mapas';let box=document.getElementById('mapList');box.innerHTML='';if(!filtered.length){box.innerHTML='<div class="empty">Nenhuma cidade encontrada.</div>';return}filtered.forEach(m=>{let b=document.createElement('button');b.className='maprow'+(m===selected?' selected':'');b.innerHTML=`<span class="mapicon">${m[3]}</span><span class="mapinfo"><strong>${m[0]}</strong><small>${m[1]}</small></span><span class="version">${m[2]}</span>`;b.onclick=()=>{selected=m;document.getElementById('chosenName').textContent=m[0];document.getElementById('chosenMeta').textContent=m[1]+' · '+m[2];renderMaps(document.getElementById('search').value)};box.appendChild(b)})}
+function showPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('show'));document.getElementById(id).classList.add('show');document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>showPage(b.dataset.page)));
+document.getElementById('search').addEventListener('input',e=>renderMaps(e.target.value));
+function launchGame(){document.getElementById('gameTitle').textContent=selected[0];resetTimer();showPage('game')}
+function startTimer(){if(tick)return;startAt=performance.now()-elapsed;tick=setInterval(()=>{elapsed=performance.now()-startAt;document.getElementById('timer').textContent=fmt(elapsed)},30);document.getElementById('timerNote').textContent='Cronômetro iniciado. Nesta prévia, ele é manual.'}
+function stopTimer(){if(tick){clearInterval(tick);tick=null}document.getElementById('timerNote').textContent='Cronômetro pausado.'}
+function resetTimer(){if(tick){clearInterval(tick);tick=null}elapsed=0;document.getElementById('timer').textContent='00:00.00';document.getElementById('timerNote').textContent=''}
+renderMaps();
+</script>
+</body></html>
