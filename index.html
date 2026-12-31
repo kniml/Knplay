@@ -1,308 +1,159 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#09070e">
-<title>KNPLAY</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#09070f">
+<title>KNPLAY — Desafio No Coin</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#09070e;color:white;font-family:Arial,sans-serif}
-header{padding:20px;background:#12101a;border-bottom:1px solid #35234d;display:flex;justify-content:space-between;align-items:center}
-.logo{font-size:25px;font-weight:900;color:#b77aff}
-button{background:#813de0;color:white;border:0;padding:13px 18px;border-radius:10px;font-weight:bold;cursor:pointer}
-button:active{transform:scale(.97)}
-main{max-width:950px;margin:auto;padding:22px}
-h1{font-size:34px}
-.muted{color:#aaa}
-.card{background:#171320;border:1px solid #38274d;border-radius:16px;padding:20px;margin:18px 0}
-input{background:#09070e;color:white;border:1px solid #49355f;padding:13px;border-radius:9px;width:100%;margin:8px 0}
-.maps{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.map{background:#21182e;border:1px solid #49355f;padding:15px;border-radius:12px;text-align:left}
-.map.selected{border:2px solid #b77aff;background:#35204b}
-#game{display:none}
-canvas{width:100%;background:#171020;border-radius:14px;display:block;touch-action:none}
-.stats{display:flex;justify-content:space-around;gap:8px;text-align:center;margin:15px 0}
-.stats b{font-size:22px;color:#c89aff}
-.controls{display:flex;justify-content:center;gap:15px;margin:15px}
-.controls button{width:90px;font-size:24px}
-#ranking li{padding:10px;border-bottom:1px solid #38274d}
-@media(max-width:500px){.maps{grid-template-columns:1fr}h1{font-size:27px}}
+:root{--bg:#09070f;--panel:#171320;--panel2:#211a2e;--purple:#813de0;--light:#c69aff;--muted:#aaa2b5;--line:#382b4c}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#fff;font-family:Arial,Helvetica,sans-serif;min-height:100vh}
+header{height:68px;padding:0 20px;background:#12101a;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.logo{font-size:25px;font-weight:900;color:var(--light);letter-spacing:1px}.tag{font-size:13px;color:#ddd;text-align:right}
+main{max-width:980px;margin:auto;padding:22px 16px 44px}.screen{display:none}.screen.active{display:block}
+h1{font-size:clamp(28px,5vw,42px);margin:12px 0}.muted{color:var(--muted);line-height:1.5}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;margin:18px 0}
+button,input,select{font:inherit}button{border:0;border-radius:13px;background:var(--purple);color:white;font-weight:800;padding:14px 20px;cursor:pointer}
+button:active{transform:scale(.97)}button.secondary{background:#30263e;border:1px solid #57416f}button.small{padding:10px 13px;font-size:14px}
+input,select{background:#0f0c16;color:#fff;border:1px solid #57416f;border-radius:12px;padding:13px;width:100%;outline:none}
+label{display:block;color:#d8cce6;font-size:14px;margin:12px 0 7px}.row{display:flex;gap:12px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+.map-grid,.skin-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px;margin-top:12px}
+.choice{background:#211a2e;border:1px solid var(--line);border-radius:15px;padding:14px;text-align:left;color:#fff}
+.choice.selected{border:2px solid var(--light);background:#30203f}.choice b{display:block;margin-bottom:6px}.choice span{font-size:12px;color:#c9bbd8}
+#gameTop{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 14px;flex:1;text-align:center;min-width:85px}
+.stat span{display:block;color:var(--muted);font-size:12px}.stat strong{display:block;color:var(--light);font-size:21px;margin-top:4px}
+#gameCanvas{display:block;width:100%;height:min(68vh,650px);min-height:360px;background:#1a1024;border:1px solid #4a3264;border-radius:18px;touch-action:none}
+.controls{display:flex;justify-content:center;gap:10px;margin:12px auto;flex-wrap:wrap}.controls button{min-width:72px;font-size:22px;padding:13px}
+.hint{text-align:center;color:var(--muted);font-size:13px;margin:8px 0 14px}
+#rankingList{padding-left:24px;line-height:1.9}#rankingList li{border-bottom:1px solid var(--line);padding:5px 0}
+.footer{text-align:center;color:#776d82;font-size:12px;margin-top:28px}
+@media(min-width:760px){main{padding-top:32px}.game-wrap{max-width:760px;margin:auto}}
 </style>
 </head>
 <body>
-<header>
-<div class="logo">KNPLAY</div>
-<div>JOGUE DO SEU JEITO 💜</div>
-</header>
-
+<header><div class="logo">KNPLAY</div><div class="tag">JOGUE DO SEU JEITO 💜</div></header>
 <main>
-<section id="home">
-<h1>Bem-vindo à KNPLAY</h1>
-<p class="muted">Sua plataforma de jogos.</p>
-
+<section id="home" class="screen active">
+<h1>Bem-vindo à KNPLAY</h1><p class="muted">Corra, desvie dos obstáculos e sobreviva sem pegar nenhuma moeda.</p>
 <div class="card">
 <h2>🏃 Desafio No Coin</h2>
-<p>Corra, desvie dos obstáculos e não encoste nas moedas!</p>
-<button onclick="showMaps()">JOGAR AGORA →</button>
+<p class="muted">Um endless runner original em estilo arcade: três pistas, obstáculos, saltos e deslizes. Encostou numa moeda? O desafio acaba!</p>
+<label for="playerName">Nome no ranking (opcional)</label><input id="playerName" maxlength="16" placeholder="Digite seu nome">
+<h3>Escolha seu mapa</h3><div class="map-grid" id="mapChoices"></div>
+<h3>Escolha seu personagem</h3><div class="skin-grid" id="skinChoices"></div>
+<div style="margin-top:18px"><button id="startBtn" style="width:100%">JOGAR AGORA →</button></div>
 </div>
-
-<div class="card">
-<h2>🏆 Ranking</h2>
-<ol id="ranking"></ol>
-</div>
+<div class="card"><h2>🏆 Ranking neste aparelho</h2><ol id="rankingList"><li>Nenhum recorde ainda. Seja o primeiro!</li></ol><p class="muted">Os recordes ficam salvos neste navegador.</p></div>
 </section>
 
-<section id="selection" style="display:none">
-<h1>Escolha seu mapa</h1>
-<p class="muted">Selecione sua cidade para começar.</p>
-<div class="maps" id="maps"></div>
-<div class="card">
-<p>Mapa escolhido: <b id="chosen">Atlanta</b></p>
-<label>Seu nome no jogo</label>
-<input id="player" maxlength="16" placeholder="Digite seu nome">
-<button onclick="startGame()">ABRIR JOGO →</button>
+<section id="game" class="screen">
+<div class="game-wrap">
+<h2 id="mapTitle">Atlanta</h2>
+<div id="gameTop">
+<div class="stat"><span>TEMPO</span><strong id="time">0.00</strong></div>
+<div class="stat"><span>VELOCIDADE</span><strong id="speed">1.0x</strong></div>
+<div class="stat"><span>PISTA</span><strong id="laneStat">2</strong></div>
 </div>
-<button onclick="home()">Voltar</button>
-</section>
-
-<section id="game">
-<h1 id="mapTitle">KNPLAY</h1>
-<div class="stats">
-<div>Tempo<br><b id="time">0.00</b></div>
-<div>Velocidade<br><b id="speed">1x</b></div>
-<div>Pista<br><b id="lane">2</b></div>
-</div>
-<canvas id="screen" width="600" height="650"></canvas>
+<canvas id="gameCanvas" width="720" height="820" aria-label="Área do jogo"></canvas>
 <div class="controls">
-<button onclick="move(-1)">←</button>
-<button onclick="move(1)">→</button>
+<button id="leftBtn" aria-label="Mover para esquerda">←</button>
+<button id="upBtn" aria-label="Pular">↑</button>
+<button id="downBtn" aria-label="Deslizar">↓</button>
+<button id="rightBtn" aria-label="Mover para direita">→</button>
 </div>
-<p class="muted" style="text-align:center">Use as setas ou deslize na tela para mudar de pista.</p>
-<div style="text-align:center">
-<button onclick="startGame()">RECOMEÇAR</button>
-<button onclick="home()">SAIR</button>
+<p class="hint">Use ← → para trocar de pista, ↑ para pular e ↓ para deslizar. No celular, use os botões ou deslize.</p>
+<div class="controls"><button class="secondary" id="pauseBtn">PAUSAR</button><button class="secondary" id="exitBtn">SAIR</button></div>
 </div>
 </section>
 
+<section id="result" class="screen">
+<div class="card" style="text-align:center">
+<h1 id="resultTitle">Fim de jogo!</h1><p id="resultMessage" class="muted"></p>
+<h2 id="resultTime" style="color:var(--light);font-size:36px"></h2>
+<button id="againBtn">JOGAR NOVAMENTE</button>
+<button class="secondary" id="homeBtn">VOLTAR AO INÍCIO</button>
+</div>
+</section>
+<div class="footer">KNPLAY • Desafio No Coin</div>
 </main>
-
 <script>
-const cities=[
-["Aloha Hawaii","🌺"],["Amsterdam","🚲"],
-["Arabia","🌙"],["Atlanta","🏙️"],
-["Bali","🌴"],["Bangkok","🛕"],
-["Barcelona","🏖️"],["Berlin","🚉"],
-["Beijing","🏮"],["Buenos Aires","🌇"],
-["Cairo","🏜️"],["Cambridge","🏛️"],
-["Chicago","🚆"],["Copenhagen","🚲"],
-["Dubai","🌆"],["Havana","🎺"],
-["London","🎡"],["New York","🗽"],
-["Paris","🗼"],["Tokyo","⛩️"]
+const $=id=>document.getElementById(id);
+const maps=[
+ {id:"atlanta",name:"Atlanta",sub:"Cidade roxa",sky:"#21102f",road:"#38204e",glow:"#bd83ff"},
+ {id:"neon",name:"Neon City",sub:"Luzes futuristas",sky:"#10172e",road:"#1c3150",glow:"#72d8ff"},
+ {id:"sunset",name:"Sunset",sub:"Fim de tarde",sky:"#32152a",road:"#57243e",glow:"#ff9cbd"}
 ];
-
-let selected="Atlanta";
-let running=false;
-let lane=1;
-let objects=[];
-let start=0;
-let elapsed=0;
-let animation;
-let last=0;
-let speed=1;
-let spawn=0;
-let playerName="Jogador";
-let touchX=0;
-
-const canvas=document.getElementById("screen");
-const ctx=canvas.getContext("2d");
-
-function home(){
-stopGame();
-document.getElementById("home").style.display="block";
-document.getElementById("selection").style.display="none";
-document.getElementById("game").style.display="none";
+const skins=[{id:"runner",name:"Corredor",emoji:"🏃"},{id:"ninja",name:"Ninja",emoji:"🥷"},{id:"robot",name:"Robô",emoji:"🤖"}];
+let chosenMap=maps[0],chosenSkin=skins[0],running=false,paused=false,raf=0,last=0,startAt=0,elapsed=0,speed=1,spawn=0,lane=1,objects=[],actionUntil=0,actionType="";
+const canvas=$("gameCanvas"),ctx=canvas.getContext("2d");
+function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));$(id).classList.add("active")}
+function buildChoices(){
+ $("mapChoices").innerHTML=maps.map(m=>`<button class="choice ${m.id===chosenMap.id?"selected":""}" data-map="${m.id}"><b>🌆 ${m.name}</b><span>${m.sub}</span></button>`).join("");
+ $("skinChoices").innerHTML=skins.map(s=>`<button class="choice ${s.id===chosenSkin.id?"selected":""}" data-skin="${s.id}"><b style="font-size:24px">${s.emoji}</b><span>${s.name}</span></button>`).join("");
+ document.querySelectorAll("[data-map]").forEach(b=>b.onclick=()=>{chosenMap=maps.find(m=>m.id===b.dataset.map);buildChoices()});
+ document.querySelectorAll("[data-skin]").forEach(b=>b.onclick=()=>{chosenSkin=skins.find(s=>s.id===b.dataset.skin);buildChoices()});
 }
-
-function showMaps(){
-document.getElementById("home").style.display="none";
-document.getElementById("selection").style.display="block";
-document.getElementById("game").style.display="none";
-}
-
-function buildMaps(){
-const box=document.getElementById("maps");
-cities.forEach(c=>{
-const b=document.createElement("button");
-b.className="map";
-b.innerHTML=c[1]+" "+c[0];
-b.onclick=()=>{
-selected=c[0];
-document.getElementById("chosen").textContent=selected;
-document.querySelectorAll(".map").forEach(x=>x.classList.remove("selected"));
-b.classList.add("selected");
-};
-box.appendChild(b);
-});
-}
-
+function getScores(){try{return JSON.parse(localStorage.getItem("knplay_scores")||"[]")}catch(e){return []}}
+function showRanking(){let scores=getScores();$("rankingList").innerHTML=scores.length?scores.slice(0,10).map(s=>`<li>${escapeHtml(s.name)} — ${(s.time/1000).toFixed(2)} s</li>`).join(""):"<li>Nenhum recorde ainda. Seja o primeiro!</li>"}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function startGame(){
-playerName=document.getElementById("player").value.trim()||"Jogador";
-document.getElementById("selection").style.display="none";
-document.getElementById("home").style.display="none";
-document.getElementById("game").style.display="block";
-document.getElementById("mapTitle").textContent=selected;
-stopGame();
-lane=1;
-objects=[];
-elapsed=0;
-speed=1;
-spawn=0;
-last=0;
-running=true;
-start=performance.now();
-animation=requestAnimationFrame(loop);
+ lane=1;objects=[];elapsed=0;speed=1;spawn=0;actionUntil=0;actionType="";last=0;startAt=performance.now();running=true;paused=false;
+ $("mapTitle").textContent=chosenMap.name;$("time").textContent="0.00";$("speed").textContent="1.0x";$("laneStat").textContent="2";
+ showScreen("game");draw();raf=requestAnimationFrame(loop);
 }
-
-function stopGame(){
-running=false;
-if(animation)cancelAnimationFrame(animation);
+function laneX(l,y){let half=canvas.width*.13+(y/canvas.height)*canvas.width*.105;return canvas.width/2+(l-1)*half}
+function addObject(){
+ let l=Math.floor(Math.random()*3),r=Math.random();
+ let type=r<.24?"coin":r<.53?"barrier":r<.77?"overhead":"block";
+ objects.push({lane:l,y:-40,type});
 }
-
-function move(n){
-if(!running)return;
-lane=Math.max(0,Math.min(2,lane+n));
-document.getElementById("lane").textContent=lane+1;
-}
-
-document.addEventListener("keydown",e=>{
-if(e.key==="ArrowLeft"||e.key==="a")move(-1);
-if(e.key==="ArrowRight"||e.key==="d")move(1);
-});
-
-canvas.addEventListener("touchstart",e=>{
-touchX=e.touches[0].clientX;
-},{passive:true});
-
-canvas.addEventListener("touchend",e=>{
-let dx=e.changedTouches[0].clientX-touchX;
-if(Math.abs(dx)>25)move(dx>0?1:-1);
-},{passive:true});
-
-function draw(){
-ctx.clearRect(0,0,600,650);
-ctx.fillStyle="#171020";
-ctx.fillRect(0,0,600,650);
-
-ctx.fillStyle="#38234e";
-ctx.beginPath();
-ctx.moveTo(190,0);
-ctx.lineTo(410,0);
-ctx.lineTo(580,650);
-ctx.lineTo(20,650);
-ctx.fill();
-
-ctx.strokeStyle="#a879d4";
-ctx.lineWidth=4;
-for(let i=1;i<=2;i++){
-ctx.beginPath();
-ctx.moveTo(300+(i-1)*0-55,0);
-ctx.lineTo(i*200-100,650);
-ctx.stroke();
-}
-
-let offset=(elapsed*.35)%70;
-ctx.strokeStyle="#765293";
-ctx.lineWidth=3;
-for(let y=-70+offset;y<650;y+=70){
-ctx.beginPath();
-ctx.moveTo(200,y);
-ctx.lineTo(400,y);
-ctx.stroke();
-}
-
-objects.forEach(o=>{
-let x=laneX(o.lane,o.y);
-let size=20+o.y*.08;
-ctx.font=size+"px Arial";
-ctx.textAlign="center";
-ctx.fillText(o.type==="coin"?"🪙":"🚧",x,o.y);
-});
-
-let px=laneX(lane,560);
-ctx.font="55px Arial";
-ctx.textAlign="center";
-ctx.fillText("🏃",px,570);
-}
-
-function laneX(l,y){
-let width=90+y*.12;
-return 300+(l-1)*width;
-}
-
 function loop(now){
-if(!running)return;
-let dt=Math.min((now-(last||now))/1000,.05);
-last=now;
-elapsed=now-start;
-speed=1+elapsed/30000;
-spawn+=dt;
-
-if(spawn>Math.max(.45,1.15/speed)){
-spawn=0;
-let l=Math.floor(Math.random()*3);
-objects.push({
-lane:l,
-y:0,
-type:Math.random()<.28?"coin":"obstacle"
-});
+ if(!running||paused)return;
+ let dt=Math.min((now-(last||now))/1000,.05);last=now;elapsed=now-startAt;
+ speed=1+elapsed/60000; // aumenta gradualmente com o tempo
+ spawn+=dt;
+ if(spawn>Math.max(.42,1.12/speed)){spawn=0;addObject()}
+ for(let o of objects)o.y+=dt*(250*speed);
+ objects=objects.filter(o=>o.y<canvas.height+70);
+ for(let o of objects){
+  if(o.lane!==lane||o.y<canvas.height*.69||o.y>canvas.height*.79)continue;
+  if(o.type==="coin"){finish("Você encostou numa moeda!");return}
+  if(o.type==="barrier"&&!(actionType==="jump"&&now<actionUntil)){finish("Você bateu em uma barreira!");return}
+  if(o.type==="overhead"&&!(actionType==="slide"&&now<actionUntil)){finish("Você não deslizou a tempo!");return}
+  if(o.type==="block"){finish("Você bateu em um obstáculo!");return}
+ }
+ $("time").textContent=(elapsed/1000).toFixed(2);$("speed").textContent=speed.toFixed(1)+"x";$("laneStat").textContent=lane+1;
+ draw(now);raf=requestAnimationFrame(loop);
 }
-
-objects.forEach(o=>o.y+=dt*(230*speed));
-objects=objects.filter(o=>o.y<680);
-
-for(let o of objects){
-if(o.lane===lane&&o.y>520&&o.y<590){
-endGame(o.type==="coin"?"Você coletou uma moeda!":"Você bateu em um obstáculo!");
-return;
+function draw(now=performance.now()){
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ ctx.fillStyle=chosenMap.sky;ctx.fillRect(0,0,w,h);
+ // city silhouettes
+ for(let i=0;i<12;i++){let bw=35+(i*17)%45,bh=80+(i*43)%160;let x=i*65-10;ctx.fillStyle=i%2?"#171326":"#20172d";ctx.fillRect(x,h*.36-bh,bw,bh)}
+ // perspective road
+ ctx.fillStyle=chosenMap.road;ctx.beginPath();ctx.moveTo(w*.37,h*.36);ctx.lineTo(w*.63,h*.36);ctx.lineTo(w*.98,h);ctx.lineTo(w*.02,h);ctx.closePath();ctx.fill();
+ ctx.strokeStyle=chosenMap.glow;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*.37,h*.36);ctx.lineTo(w*.02,h);ctx.moveTo(w*.63,h*.36);ctx.lineTo(w*.98,h);ctx.stroke();
+ for(let j=0;j<10;j++){let t=((j/10+(elapsed/1000*speed*.22))%1),y=h*.38+t*t*h*.62;let x1=w*.37-(w*.35)*t,x2=w*.63+(w*.35)*t;ctx.strokeStyle="rgba(220,180,255,.45)";ctx.lineWidth=2+t*3;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}
+ for(let o of objects){let t=Math.max(0,(o.y/h));let x=laneX(o.lane,o.y),size=22+t*38;ctx.textAlign="center";ctx.font=`${size}px Arial`;ctx.fillText(o.type==="coin"?"🪙":o.type==="barrier"?"🚧":o.type==="overhead"?"🪧":"📦",x,o.y)}
+ let px=laneX(lane,h*.73),py=h*.76;
+ if(actionType==="jump"&&now<actionUntil)py-=65; 
+ ctx.textAlign="center";ctx.font="64px Arial";ctx.fillText(chosenSkin.emoji,px,py);
 }
+function move(d){if(!running||paused)return;lane=Math.max(0,Math.min(2,lane+d));$("laneStat").textContent=lane+1}
+function act(type){if(!running||paused)return;actionType=type;actionUntil=performance.now()+(type==="jump"?650:520)}
+function finish(message){
+ running=false;cancelAnimationFrame(raf);let scores=getScores();let name=$("playerName").value.trim()||"Jogador";scores.push({name,time:elapsed});scores.sort((a,b)=>b.time-a.time);localStorage.setItem("knplay_scores",JSON.stringify(scores.slice(0,10)));showRanking();
+ $("resultTitle").textContent="Fim de jogo!";$("resultMessage").textContent=message;$("resultTime").textContent=(elapsed/1000).toFixed(2)+" segundos";showScreen("result");
 }
-
-document.getElementById("time").textContent=(elapsed/1000).toFixed(2);
-document.getElementById("speed").textContent=speed.toFixed(1)+"x";
-draw();
-animation=requestAnimationFrame(loop);
-}
-
-function endGame(message){
-running=false;
-cancelAnimationFrame(animation);
-saveScore(elapsed);
-setTimeout(()=>{
-alert(message+"\nTempo: "+(elapsed/1000).toFixed(2)+" segundos");
-home();
-},100);
-}
-
-function saveScore(time){
-let scores=JSON.parse(localStorage.getItem("knplay_scores")||"[]");
-scores.push({name:playerName,time:time});
-scores.sort((a,b)=>b.time-a.time);
-scores=scores.slice(0,10);
-localStorage.setItem("knplay_scores",JSON.stringify(scores));
-showRanking();
-}
-
-function showRanking(){
-let scores=JSON.parse(localStorage.getItem("knplay_scores")||"[]");
-document.getElementById("ranking").innerHTML=scores.length?
-scores.map(s=>`<li>${s.name} — ${(s.time/1000).toFixed(2)} segundos</li>`).join("")
-:"<li>Nenhum recorde ainda. Seja o primeiro!</li>";
-}
-
-buildMaps();
-showRanking();
+function pauseGame(){if(!running)return;paused=!paused;$("pauseBtn").textContent=paused?"CONTINUAR":"PAUSAR";if(!paused){last=0;startAt=performance.now()-elapsed;raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}
+function exitGame(){running=false;cancelAnimationFrame(raf);showScreen("home");showRanking()}
+$("startBtn").onclick=startGame;$("againBtn").onclick=startGame;$("homeBtn").onclick=()=>{showScreen("home");showRanking()};$("pauseBtn").onclick=pauseGame;$("exitBtn").onclick=exitGame;
+$("leftBtn").onclick=()=>move(-1);$("rightBtn").onclick=()=>move(1);$("upBtn").onclick=()=>act("jump");$("downBtn").onclick=()=>act("slide");
+document.addEventListener("keydown",e=>{if(!running||paused)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")move(-1);if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")move(1);if(e.key==="ArrowUp"||e.key===" ")act("jump");if(e.key==="ArrowDown")act("slide")});
+let touchX=0,touchY=0;canvas.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
+canvas.addEventListener("touchend",e=>{let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else act(dy<0?"jump":"slide")},{passive:true});
+buildChoices();showRanking();
 </script>
 </body>
 </html>
