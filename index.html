@@ -56,13 +56,7 @@ label{display:block;color:#d8cce6;font-size:14px;margin:12px 0 7px}.row{display:
 <div class="stat"><span>PISTA</span><strong id="laneStat">2</strong></div>
 </div>
 <canvas id="gameCanvas" width="720" height="820" aria-label="Área do jogo"></canvas>
-<div class="controls">
-<button id="leftBtn" aria-label="Mover para esquerda">←</button>
-<button id="upBtn" aria-label="Pular">↑</button>
-<button id="downBtn" aria-label="Deslizar">↓</button>
-<button id="rightBtn" aria-label="Mover para direita">→</button>
-</div>
-<p class="hint">Use ← → para trocar de pista, ↑ para pular e ↓ para deslizar. No celular, use os botões ou deslize.</p>
+<p class="hint">No celular: deslize para esquerda/direita para trocar de pista, para cima para pular e para baixo para deslizar. No computador: use as setas do teclado.</p>
 <div class="controls"><button class="secondary" id="pauseBtn">PAUSAR</button><button class="secondary" id="exitBtn">SAIR</button></div>
 </div>
 </section>
@@ -127,18 +121,68 @@ function loop(now){
  draw(now);raf=requestAnimationFrame(loop);
 }
 function draw(now=performance.now()){
- const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
- ctx.fillStyle=chosenMap.sky;ctx.fillRect(0,0,w,h);
- // city silhouettes
- for(let i=0;i<12;i++){let bw=35+(i*17)%45,bh=80+(i*43)%160;let x=i*65-10;ctx.fillStyle=i%2?"#171326":"#20172d";ctx.fillRect(x,h*.36-bh,bw,bh)}
- // perspective road
- ctx.fillStyle=chosenMap.road;ctx.beginPath();ctx.moveTo(w*.37,h*.36);ctx.lineTo(w*.63,h*.36);ctx.lineTo(w*.98,h);ctx.lineTo(w*.02,h);ctx.closePath();ctx.fill();
- ctx.strokeStyle=chosenMap.glow;ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(w*.37,h*.36);ctx.lineTo(w*.02,h);ctx.moveTo(w*.63,h*.36);ctx.lineTo(w*.98,h);ctx.stroke();
- for(let j=0;j<10;j++){let t=((j/10+(elapsed/1000*speed*.22))%1),y=h*.38+t*t*h*.62;let x1=w*.37-(w*.35)*t,x2=w*.63+(w*.35)*t;ctx.strokeStyle="rgba(220,180,255,.45)";ctx.lineWidth=2+t*3;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke()}
- for(let o of objects){let t=Math.max(0,(o.y/h));let x=laneX(o.lane,o.y),size=22+t*38;ctx.textAlign="center";ctx.font=`${size}px Arial`;ctx.fillText(o.type==="coin"?"🪙":o.type==="barrier"?"🚧":o.type==="overhead"?"🪧":"📦",x,o.y)}
- let px=laneX(lane,h*.73),py=h*.76;
- if(actionType==="jump"&&now<actionUntil)py-=65; 
- ctx.textAlign="center";ctx.font="64px Arial";ctx.fillText(chosenSkin.emoji,px,py);
+ const w=canvas.width,h=canvas.height;
+ ctx.clearRect(0,0,w,h);
+ const sky=ctx.createLinearGradient(0,0,0,h);
+ sky.addColorStop(0,chosenMap.sky);sky.addColorStop(.55,"#171020");sky.addColorStop(1,"#09070f");
+ ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+
+ // Fundo da cidade com prédios em perspectiva
+ for(let i=0;i<16;i++){
+  const bw=30+(i*19)%48,bh=95+(i*37)%190,x=i*48-8;
+  ctx.fillStyle=i%2?"#171326":"#21172e";
+  ctx.fillRect(x,h*.52-bh,bw,bh);
+  ctx.fillStyle="rgba(198,154,255,.12)";
+  for(let yy=h*.52-bh+14;yy<h*.52-8;yy+=25)
+   for(let xx=x+8;xx<x+bw-5;xx+=15)ctx.fillRect(xx,yy,5,7);
+ }
+ // Chão e pista com profundidade
+ const horizon=h*.32;
+ ctx.fillStyle="#100b18";ctx.fillRect(0,horizon,w,h-horizon);
+ ctx.beginPath();ctx.moveTo(w*.43,horizon);ctx.lineTo(w*.57,horizon);
+ ctx.lineTo(w*.99,h);ctx.lineTo(w*.01,h);ctx.closePath();
+ const roadGrad=ctx.createLinearGradient(0,horizon,0,h);
+ roadGrad.addColorStop(0,"#38204e");roadGrad.addColorStop(1,"#241333");
+ ctx.fillStyle=roadGrad;ctx.fill();
+
+ // Bordas luminosas da pista
+ ctx.strokeStyle=chosenMap.glow;ctx.lineWidth=7;ctx.shadowColor=chosenMap.glow;ctx.shadowBlur=15;
+ ctx.beginPath();ctx.moveTo(w*.43,horizon);ctx.lineTo(w*.01,h);ctx.moveTo(w*.57,horizon);ctx.lineTo(w*.99,h);ctx.stroke();
+ ctx.shadowBlur=0;
+
+ // Divisórias das três pistas
+ for(let side of [1,2]){
+  const topX=w*(.43+side*.07),bottomX=w*(.01+side*.326);
+  ctx.strokeStyle="rgba(220,190,255,.55)";ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(topX,horizon);ctx.lineTo(bottomX,h);ctx.stroke();
+ }
+ // Marcas transversais animadas no asfalto
+ for(let j=0;j<12;j++){
+  let t=((j/12+(elapsed/1000*speed*.18))%1);
+  let y=horizon+Math.pow(t,1.65)*(h-horizon);
+  let spread=.14+Math.pow(t,1.4)*.85;
+  ctx.strokeStyle="rgba(224,190,255,.35)";ctx.lineWidth=1+Math.pow(t,1.4)*4;
+  ctx.beginPath();ctx.moveTo(w/2-w*spread*.48,y);ctx.lineTo(w/2+w*spread*.48,y);ctx.stroke();
+ }
+ // Obstáculos e moedas em escala de perspectiva
+ for(let o of objects){
+  let t=Math.max(0,Math.min(1,o.y/h));
+  let x=laneX(o.lane,o.y),size=17+t*37;
+  ctx.textAlign="center";ctx.font=`${size}px Arial`;
+  ctx.fillText(o.type==="coin"?"🪙":o.type==="barrier"?"🚧":o.type==="overhead"?"🪧":"📦",x,o.y);
+ }
+ // Personagem com leve movimento de corrida e sombra
+ let px=laneX(lane,h*.73),bob=running&&!paused?Math.sin(now/75)*5:0;
+ ctx.fillStyle="rgba(0,0,0,.35)";
+ ctx.beginPath();ctx.ellipse(px,h*.77+10,34,10,0,0,Math.PI*2);ctx.fill();
+ let py=h*.76+bob;
+ if(actionType==="jump"&&now<actionUntil)py-=65;
+ ctx.textAlign="center";ctx.font="68px Arial";
+ ctx.fillText(chosenSkin.emoji,px,py);
+ // brilho sutil no centro da pista
+ const glow=ctx.createRadialGradient(w/2,h*.75,5,w/2,h*.75,w*.48);
+ glow.addColorStop(0,"rgba(190,120,255,.10)");glow.addColorStop(1,"rgba(190,120,255,0)");
+ ctx.fillStyle=glow;ctx.fillRect(0,horizon,w,h-horizon);
 }
 function move(d){if(!running||paused)return;lane=Math.max(0,Math.min(2,lane+d));$("laneStat").textContent=lane+1}
 function act(type){if(!running||paused)return;actionType=type;actionUntil=performance.now()+(type==="jump"?650:520)}
@@ -149,7 +193,6 @@ function finish(message){
 function pauseGame(){if(!running)return;paused=!paused;$("pauseBtn").textContent=paused?"CONTINUAR":"PAUSAR";if(!paused){last=0;startAt=performance.now()-elapsed;raf=requestAnimationFrame(loop)}else cancelAnimationFrame(raf)}
 function exitGame(){running=false;cancelAnimationFrame(raf);showScreen("home");showRanking()}
 $("startBtn").onclick=startGame;$("againBtn").onclick=startGame;$("homeBtn").onclick=()=>{showScreen("home");showRanking()};$("pauseBtn").onclick=pauseGame;$("exitBtn").onclick=exitGame;
-$("leftBtn").onclick=()=>move(-1);$("rightBtn").onclick=()=>move(1);$("upBtn").onclick=()=>act("jump");$("downBtn").onclick=()=>act("slide");
 document.addEventListener("keydown",e=>{if(!running||paused)return;if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"," "].includes(e.key))e.preventDefault();if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")move(-1);if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")move(1);if(e.key==="ArrowUp"||e.key===" ")act("jump");if(e.key==="ArrowDown")act("slide")});
 let touchX=0,touchY=0;canvas.addEventListener("touchstart",e=>{touchX=e.changedTouches[0].clientX;touchY=e.changedTouches[0].clientY},{passive:true});
 canvas.addEventListener("touchend",e=>{let dx=e.changedTouches[0].clientX-touchX,dy=e.changedTouches[0].clientY-touchY;if(Math.max(Math.abs(dx),Math.abs(dy))<25)return;if(Math.abs(dx)>Math.abs(dy))move(dx>0?1:-1);else act(dy<0?"jump":"slide")},{passive:true});
